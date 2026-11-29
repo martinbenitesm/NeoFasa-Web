@@ -3,13 +3,14 @@ Proyecto de ciberfensa que consiste en una app web para el análisis de archivos
 <p align="center">
   <img src="https://readme-typing-svg.herokuapp.com?font=Orbitron&size=72&duration=3000&pause=1000&color=F527EE&center=true&vCenter=true&width=1000&height=80&lines=☣️+NeoFasa+Web+☣️" />
 </p>
-##📌 Descripción General
+
+📌 Descripción General
 
 **Neofasa Web** es un centro de operaciones de ciberseguridad (SOC/CTI Platform). Permite a los analistas de seguridad realizar análisis heurísticos de archivos sospechosos, detectar estafas e hipervínculos de phishing en correos electrónicos, gestionar elementos aislados en cuarentena y visualizar en tiempo real la arquitectura distribuida del sistema.
 
 ---
 
-##🚀 Funcionalidades Principales
+🚀 Funcionalidades Principales
 
 ### 1. 🔬 Análisis de Archivos & Malware Engine (VirusTotal Style)
 * **Carga e inspección de archivos**: Arrastra o selecciona ejecutables, documentos, scripts o binarios sospechosos.
