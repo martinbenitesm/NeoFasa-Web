@@ -1,0 +1,108 @@
+name: neofasa
+
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: neofasa-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+    restart: unless-stopped
+    networks: [neofasa-net]
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    command: ["npm", "run", "start:gateway"]
+    container_name: neofasa-api-gateway
+    environment:
+      PORT: 4000
+      MALWARE_SERVICE_URL: http://malware-service:4101
+      PHISHING_SERVICE_URL: http://phishing-service:4102
+      QUARANTINE_SERVICE_URL: http://quarantine-service:4103
+    ports:
+      - "4000:4000"
+    depends_on:
+      malware-service:
+        condition: service_healthy
+      phishing-service:
+        condition: service_healthy
+      quarantine-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:4000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 4s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+    networks: [neofasa-net]
+
+  malware-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    command: ["npm", "run", "start:malware"]
+    container_name: neofasa-malware-service
+    environment:
+      PORT: 4101
+    expose: ["4101"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:4101/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 4s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+    networks: [neofasa-net]
+
+  phishing-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    command: ["npm", "run", "start:phishing"]
+    container_name: neofasa-phishing-service
+    environment:
+      PORT: 4102
+    expose: ["4102"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:4102/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 4s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+    networks: [neofasa-net]
+
+  quarantine-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    command: ["npm", "run", "start:quarantine"]
+    container_name: neofasa-quarantine-service
+    environment:
+      PORT: 4103
+      QUARANTINE_DATA_FILE: /data/quarantine.json
+    expose: ["4103"]
+    volumes:
+      - quarantine-data:/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:4103/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 4s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+    networks: [neofasa-net]
+
+volumes:
+  quarantine-data:
+
+networks:
+  neofasa-net:
+    driver: bridge
