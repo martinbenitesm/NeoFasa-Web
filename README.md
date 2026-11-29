@@ -1,45 +1,104 @@
-<p align="center">
-  <img src="https://readme-typing-svg.herokuapp.com?font=Orbitron&size=72&duration=3000&pause=1000&color=F527EE&center=true&vCenter=true&width=1000&height=80&lines=☣️+NeoFasa+Web+☣️" />
-</p>
+# NEOFASA WEB // SOC-CTI PLATFORM
 
-## 📌 Descripción General
+Aplicación React 18 / TypeScript migrada a **Webpack 5 + Module Federation**, microfrontends y microservicios Node.js. El entorno completo se levanta con Docker Compose.
 
-**Neofasa Web** es un centro de operaciones de ciberseguridad (SOC/CTI Platform). Permite a los analistas de seguridad realizar análisis heurísticos de archivos sospechosos, detectar estafas e hipervínculos de phishing en correos electrónicos, gestionar elementos aislados en cuarentena y visualizar en tiempo real la arquitectura distribuida del sistema.
+## Arquitectura
 
----
+### Microfrontends
 
-## 🚀 Funcionalidades Principales
+- **Shell** (`src/App.tsx`): navegación, contexto compartido y composición de los módulos remotos.
+- **Malware** (`src/remotes/malware.tsx`): motor de análisis de archivos.
+- **Phishing** (`src/remotes/phishing.tsx`): análisis de correo y URLs.
+- **Quarantine** (`src/remotes/quarantine.tsx`): bóveda y visualización de reportes CDR.
 
-### 1. 🔬 Análisis de Archivos & Malware Engine (VirusTotal Style)
-* **Carga e inspección de archivos**: Arrastra o selecciona ejecutables, documentos, scripts o binarios sospechosos.
-* **Cálculo automático de Hashes**: Generación en cliente de hashes **SHA-256** para identificación única del indicador de compromiso (IoC).
-* **Matriz de Motores Antivirus**: Simulación de firmas y motores de análisis (60+ AV vendors como Kaspersky, CrowdStrike, SentinelOne, Defender, etc.).
-* **Reglas YARA & Análisis Heurístico**: Coincidencia de patrones con reglas como `SUSP_PE_Header`, `Ransomware_Behavior`, `PowerShell_Obfuscated`.
-* **Aislamiento a Cuarentena**: Envío inmediato de cargas maliciosas hacia la bóveda de aislamiento.
+Los remotos se publican mediante `remoteEntry.js` y comparten `react`, `react-dom` y `@neofasa/shared` como singletons. En producción, Nginx sirve el shell en `/` y los remotos en `/malware`, `/phishing` y `/quarantine`.
 
-### 2. 🎣 Detector de Phishing & Email Threat Analyzer
-* **Análisis de Correos (Headers y Cuerpos)**: Inspección de remitentes, cadenas IP, firmas de correo y frases de ingeniería social.
-* **Validación de Protocolos de Autenticación**: Evaluación de registros **SPF**, **DKIM** y **DMARC**.
-* **Detector de URLs Maliciosas**: Detección de engaños de typosquatting, dominios recién registrados y acortadores sospechosos.
-* **Casos Precargados de Prueba**: Incluye ejemplos listos para probar (CEO Fraud / Spearfishing, Falso Reset de Contraseña de Microsoft 365, Alertas de TI y Correos Legítimos de GitHub).
+### Microservicios
 
-### 3. ☣️ Bóveda de Cuarentena & Desinfección CDR
-* **Gestión de Amenazas Aisladas**: Listado en tiempo real de archivos bloqueados con sus vectores de amenaza.
-* **Sanitización CDR (Content Disarm & Reconstruction)**: Simulación de reconstrucción segura de archivos removiendo macros y scripts embebidos.
-* **Exportación de Reportes**: Descarga de metadatos en formato JSON para integración con SIEM.
+| Servicio | Puerto interno | Función |
+|---|---:|---|
+| `api-gateway` | 4000 | API única y enrutamiento hacia los servicios |
+| `malware-service` | 4101 | Ejecuta las heurísticas de escaneo existentes |
+| `phishing-service` | 4102 | Analiza autenticación de correo, URLs e ingeniería social |
+| `quarantine-service` | 4103 | Gestiona registros y resultados CDR de la bóveda |
 
-### 4. 📐 Visualizador Interactivo de Arquitectura Backend
-* Mapeo dinámico de la pipeline microservicios basada en el flujo del sistema:
-  `Frontend (React) ➔ API Gateway (Kong/Traefik) ➔ Backend API (NestJS/Go) ➔ Event Bus (NATS/RabbitMQ) ➔ Event Consumers (YARA/AV Scan, Threat Intel, CDR) ➔ Persistencia (PostgreSQL & Redis)`
-* Inspector interactivo para ver especificaciones técnicas de cada componente
+El navegador se comunica con `/api`; Nginx reenvía esas llamadas al API Gateway. El servicio de cuarentena conserva metadatos en el volumen Docker `quarantine-data`, montado en `/data`.
 
----
+## Levantar todo con Docker
 
-## 🛠️ Tecnologías Utilizadas
+Requisito: Docker Desktop o Docker Engine con el plugin `docker compose`.
 
-| Categoría | Tecnología / Librería | Descripción |
-| :--- | :--- | :--- |
-| **Framework Frontend** | React 18 / Vite 6 | Framework SPA ultrarrápido con Hot Module Replacement (HMR). |
-| **Estilos & UI** | Tailwind CSS v4 | Estilizado modular con paleta Cyberpunk (Neon Green, Cyber Cyan, Crimson Alert). |
-| **Iconografía** | Lucide React | Conjunto de íconos vectoriales modernos y estilizados. |
-| **Efectos HUD** | CSS Custom Animations | Scanlines CRT, neón titilante y barras de pulso de telemetría. |
+Desde la carpeta del proyecto:
+
+```bash
+docker compose up --build -d
+```
+
+Abrir:
+
+- Plataforma: <http://localhost:3000>
+- Estado de microservicios: <http://localhost:4000/api/health>
+
+Ver logs:
+
+```bash
+docker compose logs -f
+```
+
+Detener el entorno (conserva los datos del volumen):
+
+```bash
+docker compose down
+```
+
+Eliminar también los datos persistidos de cuarentena:
+
+```bash
+docker compose down -v
+```
+
+## Desarrollo local sin Docker
+
+Requiere Node.js 20 o superior.
+
+```bash
+npm install
+npm run dev
+```
+
+`npm run dev` inicia el shell (`3000`), los tres remotos (`3001`–`3003`), el gateway (`4000`) y los servicios backend (`4101`–`4103`). Para compilar todos los frontends:
+
+```bash
+npm run build
+```
+
+Comprobación de tipos:
+
+```bash
+npm run typecheck
+```
+
+## API
+
+- `GET /api/health`
+- `POST /api/scan`
+- `POST /api/phishing/analyze`
+- `GET /api/quarantine`
+- `POST /api/quarantine`
+- `POST /api/quarantine/:id/sanitize`
+
+El servicio de malware recibe metadatos, SHA-256 y como máximo los primeros 64 KB del archivo; el archivo completo no se sube. El hash continúa calculándose en el navegador mediante Web Crypto.
+
+## Notas funcionales y de seguridad
+
+- Los hashes SHA-256, tamaño y MIME se obtienen del archivo real.
+- Las señales heurísticas y el análisis de correo se ejecutan en los microservicios.
+- Los veredictos de los 64 motores AV, la reputación/antigüedad de dominios y las salidas CDR siguen siendo **simulados con fines educativos**; no se conectó ClamAV, VirusTotal, WHOIS ni un motor CDR real.
+- Los elementos de cuarentena son metadatos. Esta versión no transfiere ni almacena los archivos originales.
+- Los ejemplos e IoCs mantienen su carácter inerte y utilizan dominios/rangos reservados.
+- El despliegue incluido está pensado para desarrollo/demostración local. Antes de exponerlo a Internet, añadir autenticación, límites de peticiones, TLS, CSP estricta, validación adicional y endurecimiento de contenedores.
+
+
+## Corrección de arranque de Module Federation
+
+El Shell usa un bootstrap asíncrono (`main.tsx` -> `bootstrap.tsx`) para inicializar el share scope antes de consumir React, ReactDOM y `@neofasa/shared`. Esto evita el error habitual de Module Federation `Shared module is not available for eager consumption`. Los remotos de producción se resuelven con la URL del mismo origen del navegador y publican sus chunks bajo `/malware/`, `/phishing/` y `/quarantine/`. Si un remoto falla, el Shell permanece visible y muestra un error del módulo en lugar de dejar la página en blanco.
