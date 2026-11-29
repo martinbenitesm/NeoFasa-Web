@@ -31,7 +31,7 @@
 ### 4. 📐 Visualizador Interactivo de Arquitectura Backend
 * Mapeo dinámico de la pipeline microservicios basada en el flujo del sistema:
   `Frontend (React) ➔ API Gateway (Kong/Traefik) ➔ Backend API (NestJS/Go) ➔ Event Bus (NATS/RabbitMQ) ➔ Event Consumers (YARA/AV Scan, Threat Intel, CDR) ➔ Persistencia (PostgreSQL & Redis)`
-* Inspector interactivo para ver especificaciones técnicas de cada componente.
+* Inspector interactivo para ver especificaciones técnicas de cada componente
 
 ---
 
