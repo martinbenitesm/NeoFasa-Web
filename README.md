@@ -9,7 +9,7 @@ Proyecto de ciberfensa que consiste en una app web para el análisis de archivos
 
 ---
 
-## 🚀 Funcionalidades Principales
+##🚀 Funcionalidades Principales
 
 ### 1. 🔬 Análisis de Archivos & Malware Engine (VirusTotal Style)
 * **Carga e inspección de archivos**: Arrastra o selecciona ejecutables, documentos, scripts o binarios sospechosos.
